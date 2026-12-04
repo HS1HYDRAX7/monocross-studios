@@ -1,0 +1,433 @@
+/* Monocross shared UI layer.
+   One behaviour system (js/ui.js) and one visual contract for the public site,
+   the account app and the admin. Surfaces may change the accent, type and
+   density, but every control keeps the same shape and motion language.
+
+   Loaded after the page styles so it can normalise the older button,
+   dialog and progress rules without touching layout code. */
+
+:root {
+  --ui-accent: var(--signal, #e03428);
+  --ui-accent-hover: var(--signal-hover, #f24a3e);
+  --ui-on-accent: #ffffff;
+  --ui-surface: var(--paper-2, var(--surface, #141414));
+  --ui-surface-sunk: var(--paper, var(--bg, #080808));
+  --ui-text: var(--text, #f2efea);
+  --ui-muted: var(--text-muted, #9a958c);
+  --ui-line: var(--rule, var(--line, rgba(255, 255, 255, 0.12)));
+  --ui-line-strong: var(--line-strong, rgba(255, 255, 255, 0.22));
+  --ui-success: var(--success, #3fae6a);
+  --ui-r-sm: 12px;
+  --ui-r-md: 18px;
+  --ui-r-lg: 26px;
+  --ui-r-pill: 999px;
+  --ui-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ui-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ui-dur-1: 150ms;
+  --ui-dur-2: 260ms;
+  --ui-shadow-1: 0 18px 46px -24px rgba(0, 0, 0, 0.85);
+  --ui-shadow-2: 0 40px 100px -40px rgba(0, 0, 0, 0.95);
+
+  /* Material system bridge */
+  --md-sys-color-primary: var(--ui-accent);
+  --md-sys-color-on-primary: var(--ui-on-accent);
+  --md-sys-color-surface: var(--ui-surface);
+  --md-sys-color-on-surface: var(--ui-text);
+  --md-sys-color-on-surface-variant: var(--ui-muted);
+  --md-sys-color-secondary-container: var(--ui-line);
+}
+
+html[data-surface="admin"] {
+  --ui-accent: var(--accent, #ff3b3f);
+  --ui-accent-hover: var(--accent-hover, #ff5b5f);
+  --ui-on-accent: #070707;
+  --ui-surface: var(--surface-raised, #161616);
+  --ui-surface-sunk: var(--bg, #070707);
+  --ui-r-sm: 10px;
+  --ui-r-md: 16px;
+  --ui-r-lg: 24px;
+}
+
+/* --------------------------------------------------------------------------
+   Buttons: M3 Expressive pill / filled / tonal / outlined / text
+   -------------------------------------------------------------------------- */
+html[data-surface] .btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 1px solid transparent;
+  border-radius: var(--ui-r-pill);
+  background: transparent;
+  color: var(--ui-text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    transform var(--ui-dur-1) var(--ui-ease-out),
+    background-color var(--ui-dur-1) var(--ui-ease),
+    border-color var(--ui-dur-1) var(--ui-ease),
+    box-shadow var(--ui-dur-2) var(--ui-ease),
+    color var(--ui-dur-1) var(--ui-ease);
+}
+html[data-surface] .btn svg,
+html[data-surface] .btn i {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+}
+html[data-surface] .btn:active:not(:disabled) { transform: scale(0.965); }
+html[data-surface] .btn:disabled,
+html[data-surface] .btn[aria-disabled="true"] { opacity: 0.42; cursor: not-allowed; }
+html[data-surface] .btn:focus-visible {
+  outline: 3px solid var(--ui-accent);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+html[data-surface] .btn-primary {
+  background: var(--ui-accent);
+  color: var(--ui-on-accent);
+  box-shadow: 0 14px 32px -18px var(--ui-accent);
+}
+html[data-surface] .btn-primary:hover:not(:disabled) { background: var(--ui-accent-hover); }
+html[data-surface] .btn-primary:active:not(:disabled) { box-shadow: 0 8px 20px -16px var(--ui-accent); }
+
+html[data-surface] .btn-secondary {
+  background: transparent;
+  color: var(--ui-text);
+  border-color: var(--ui-line-strong);
+}
+html[data-surface] .btn-secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--ui-text);
+}
+
+html[data-surface] .btn-ghost {
+  background: transparent;
+  color: var(--ui-muted);
+  padding-inline: 14px;
+}
+html[data-surface] .btn-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ui-text);
+}
+
+html[data-surface] .btn-danger,
+html[data-surface] .btn-danger-ghost {
+  background: transparent;
+  color: var(--ui-accent);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: none;
+}
+html[data-surface] .btn-danger:hover:not(:disabled),
+html[data-surface] .btn-danger-ghost:hover:not(:disabled) {
+  background: var(--ui-accent);
+  border-color: var(--ui-accent);
+  color: var(--ui-on-accent);
+}
+
+html[data-surface] .btn-sm { min-height: 40px; padding-inline: 17px; font-size: 13px; }
+html[data-surface] .btn-lg { min-height: 54px; padding-inline: 28px; font-size: 16px; }
+html[data-surface] .btn-block { width: 100%; }
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-surface] .btn-primary:hover:not(:disabled),
+  html[data-surface] .btn-secondary:hover:not(:disabled) { transform: translateY(-1px); }
+}
+
+/* The old admin spinner is replaced by the Material wavy progress bar. */
+html[data-surface] .btn[aria-busy="true"]::before { display: none; }
+html[data-surface] .btn[aria-busy="true"] { pointer-events: none; }
+html[data-surface] .btn.mc-busy { color: transparent; }
+html[data-surface] .btn.mc-busy:disabled { opacity: 1; }
+html[data-surface] .btn.mc-busy > :not(.mc-btn-progress) { visibility: hidden; }
+html[data-surface] .btn.mc-busy::after { display: none; }
+
+.mc-btn-progress {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 5px;
+  width: auto !important;
+  height: 3px;
+  --md-linear-progress-track-height: 3px;
+  --md-linear-progress-active-indicator-height: 3px;
+  --md-linear-progress-wavelength: 26px;
+  --md-linear-progress-wave-height: 2px;
+  --md-linear-progress-track-color: rgba(255, 255, 255, 0.24);
+  --md-linear-progress-active-indicator-color: var(--ui-accent);
+  pointer-events: none;
+}
+.btn-primary .mc-btn-progress {
+  --md-linear-progress-track-color: rgba(0, 0, 0, 0.2);
+  --md-linear-progress-active-indicator-color: var(--ui-on-accent);
+}
+
+/* Material buttons created by ui.js (dialogs and future surfaces). */
+md-button {
+  --md-button-container-shape: var(--ui-r-pill);
+  --md-button-container-height: 44px;
+  --md-button-label-text-font: var(--font-body);
+  --md-button-label-text-size: 14px;
+  --md-button-label-text-weight: 700;
+  --md-button-label-text-color: var(--ui-text);
+  --md-button-hover-label-text-color: var(--ui-text);
+  --md-button-focus-label-text-color: var(--ui-text);
+  --md-button-pressed-label-text-color: var(--ui-text);
+  --md-button-hover-state-layer-color: var(--ui-text);
+  --md-button-pressed-state-layer-color: var(--ui-text);
+  --md-button-hover-state-layer-opacity: 0.08;
+  --md-button-pressed-state-layer-opacity: 0.12;
+  --md-button-leading-space: 22px;
+  --md-button-trailing-space: 22px;
+}
+md-button[color="filled"] {
+  --md-button-container-color: var(--ui-accent);
+  --md-button-label-text-color: var(--ui-on-accent);
+  --md-button-hover-label-text-color: var(--ui-on-accent);
+  --md-button-focus-label-text-color: var(--ui-on-accent);
+  --md-button-pressed-label-text-color: var(--ui-on-accent);
+  --md-button-hover-state-layer-color: var(--ui-on-accent);
+  --md-button-pressed-state-layer-color: var(--ui-on-accent);
+  --md-button-hover-state-layer-opacity: 0.12;
+  --md-button-pressed-state-layer-opacity: 0.18;
+}
+
+/* --------------------------------------------------------------------------
+   Indicators
+   -------------------------------------------------------------------------- */
+md-progress {
+  --md-progress-active-indicator-color: var(--ui-accent);
+  --md-progress-track-color: var(--ui-line);
+  --md-progress-track-thickness: 4px;
+  --md-progress-active-indicator-thickness: 4px;
+  --md-progress-wavelength: 34px;
+  --md-progress-wave-height: 3px;
+  --md-progress-track-shape: var(--ui-r-pill);
+  --md-progress-active-indicator-shape: var(--ui-r-pill);
+  --md-circular-progress-active-indicator-color: var(--ui-accent);
+  --md-circular-progress-track-color: var(--ui-line);
+}
+md-progress[type="linear"] { width: 100%; }
+md-progress[shape="wavy"] { --md-progress-active-indicator-shape: var(--ui-r-pill); }
+
+/* The full-page loading screen and page-level route changes use the
+   expressive seven-shape loader rather than a generic CSS spinner. */
+md-loading {
+  --md-loading-indicator-color: var(--ui-accent);
+  --md-loading-container-color: transparent;
+}
+
+.site-loader md-loading,
+.route-card md-loading { --md-loading-indicator-color: var(--ui-accent); }
+.admin-intro md-loading { --md-loading-indicator-color: var(--ui-accent); }
+.site-loader .mc-loader-note,
+.admin-intro .mc-loader-note {
+  margin: 0;
+  color: var(--ui-muted);
+  font: 600 11px / 1 var(--font-mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* Wavy progress used by forms and uploads. */
+.apply-progress,
+#stProgress,
+#progressBar {
+  display: block;
+  width: 100%;
+  height: 9px;
+  --md-linear-progress-track-height: 6px;
+  --md-linear-progress-active-indicator-height: 6px;
+  --md-linear-progress-wavelength: 34px;
+  --md-linear-progress-wave-height: 4px;
+  --md-linear-progress-track-color: rgba(255, 255, 255, 0.1);
+  --md-linear-progress-active-indicator-color: var(--ui-accent);
+}
+.apply-progress { margin-bottom: 12px; background: transparent; overflow: visible; }
+#stProgress { margin: 8px 0 14px; }
+#progressBar { margin-top: 8px; }
+#progressBar.track,
+.publish-bar .track,
+md-progress.track {
+  height: 9px;
+  background: transparent;
+  overflow: visible;
+}
+md-progress[hidden] { display: none !important; }
+
+/* --------------------------------------------------------------------------
+   Switches and checkboxes
+   -------------------------------------------------------------------------- */
+md-switch {
+  flex: 0 0 auto;
+  --md-switch-track-color: rgba(120, 120, 128, 0.42);
+  --md-switch-track-outline-color: transparent;
+  --md-switch-handle-color: #ffffff;
+  --md-switch-hover-track-color: rgba(120, 120, 128, 0.56);
+  --md-switch-focus-track-color: rgba(120, 120, 128, 0.56);
+  --md-switch-pressed-track-color: rgba(120, 120, 128, 0.62);
+  --md-switch-selected-track-color: var(--ui-accent);
+  --md-switch-selected-handle-color: var(--ui-on-accent);
+  --md-switch-selected-hover-track-color: var(--ui-accent-hover);
+  --md-switch-selected-focus-track-color: var(--ui-accent-hover);
+  --md-switch-selected-pressed-track-color: var(--ui-accent-hover);
+  --md-switch-selected-track-outline-color: transparent;
+  --md-switch-track-shape: var(--ui-r-pill);
+  --md-switch-handle-shape: var(--ui-r-pill);
+}
+
+md-checkbox {
+  --md-checkbox-container-shape: 7px;
+  --md-checkbox-outline-color: var(--ui-muted);
+  --md-checkbox-outline-width: 2px;
+  --md-checkbox-selected-container-color: var(--ui-accent);
+  --md-checkbox-selected-icon-color: var(--ui-on-accent);
+  --md-checkbox-selected-hover-container-color: var(--ui-accent-hover);
+  --md-checkbox-selected-focus-container-color: var(--ui-accent-hover);
+  --md-checkbox-selected-pressed-container-color: var(--ui-accent-hover);
+  --md-checkbox-hover-state-layer-color: var(--ui-accent);
+  --md-checkbox-pressed-state-layer-color: var(--ui-accent);
+}
+
+.terms-check { align-items: center; }
+.terms-check md-checkbox { flex: 0 0 auto; margin-top: 0; }
+
+/* --------------------------------------------------------------------------
+   Dialogs
+   -------------------------------------------------------------------------- */
+md-dialog {
+  --md-dialog-container-color: var(--ui-surface);
+  --md-dialog-container-shape: var(--ui-r-lg);
+  --md-dialog-container-min-width: min(420px, calc(100vw - 32px));
+  --md-dialog-container-max-width: min(520px, calc(100vw - 32px));
+  --md-dialog-headline-color: var(--ui-text);
+  --md-dialog-supporting-text-color: var(--ui-muted);
+  --md-dialog-scrim-color: #000000;
+  --md-dialog-scrim-opacity: 0.72;
+  --md-dialog-icon-color: var(--ui-accent);
+}
+.mc-dialog { --md-dialog-container-color: var(--ui-surface); }
+.mc-dialog.is-danger { --md-dialog-icon-color: var(--ui-accent); }
+.mc-dialog-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ui-accent);
+}
+.mc-dialog-icon svg { width: 20px; height: 20px; }
+.mc-dialog-body { margin: 0; color: var(--ui-muted); font-size: 15px; line-height: 1.55; text-wrap: pretty; }
+.mc-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+
+/* Native dialogs keep the same scrim contract. */
+dialog::backdrop {
+  background: rgba(4, 4, 4, 0.72);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+/* --------------------------------------------------------------------------
+   Toasts: one stack, shared by the site, the app and the admin
+   -------------------------------------------------------------------------- */
+.mc-toasts {
+  position: fixed;
+  z-index: 2000;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  gap: 8px;
+  width: min(420px, calc(100vw - 32px));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.mc-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-r-md);
+  background: rgba(18, 18, 18, 0.94);
+  color: var(--ui-text);
+  box-shadow: var(--ui-shadow-1);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  font: 500 14px / 1.45 var(--font-body);
+  animation: mc-toast-in var(--ui-dur-2) var(--ui-ease-out) both;
+  cursor: pointer;
+}
+.mc-toast::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--ui-success);
+  box-shadow: 0 0 0 4px rgba(63, 174, 106, 0.16);
+}
+.mc-toast.is-error::before {
+  background: var(--ui-accent);
+  box-shadow: 0 0 0 4px rgba(255, 59, 63, 0.18);
+}
+.mc-toast.is-info::before {
+  background: var(--ui-muted);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.08);
+}
+.mc-toast.is-leaving {
+  animation: mc-toast-out 200ms var(--ui-ease) forwards;
+}
+body.has-dock .mc-toasts { bottom: calc(168px + env(safe-area-inset-bottom, 0px)); }
+@keyframes mc-toast-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes mc-toast-out {
+  to { opacity: 0; transform: translateY(8px) scale(0.98); }
+}
+
+/* --------------------------------------------------------------------------
+   Loader / route overlay polish
+   -------------------------------------------------------------------------- */
+.site-loader-inner { align-items: center; }
+.site-loader .mc-loader-note { text-align: center; }
+.admin-intro md-loading { margin-top: 4px; }
+.route-card { color: var(--ui-text); }
+.route-card .route-title { font-weight: 700; }
+.route-card .route-sub { color: var(--ui-muted); }
+
+/* --------------------------------------------------------------------------
+   Reduced motion and high contrast support
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html[data-surface] .btn,
+  .mc-toast,
+  .mc-toast.is-leaving {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+  .mc-btn-progress { opacity: 1; }
+}
+
+@media (prefers-contrast: more) {
+  html[data-surface] .btn-secondary { border-color: var(--ui-text); }
+  .mc-toast { border-color: var(--ui-text); }
+  md-progress { --md-progress-track-color: rgba(255, 255, 255, 0.3); }
+}

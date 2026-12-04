@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" data-surface="app">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070707">
+<meta name="robots" content="noindex, nofollow">
+<title>Monocross Account</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/theme.css">
+<link rel="stylesheet" href="/css/app.css">
+<link rel="stylesheet" href="/css/ui.css">
+<script type="importmap">{"imports":{"material/":"/vendor/material/","lit":"/vendor/lit/index.js","lit/":"/vendor/lit/","lit-html":"/vendor/lit-html/lit-html.js","lit-html/":"/vendor/lit-html/","lit-element":"/vendor/lit-element/lit-element.js","lit-element/":"/vendor/lit-element/","@lit/reactive-element":"/vendor/reactive-element/reactive-element.js","@lit/reactive-element/":"/vendor/reactive-element/"}}</script>
+<script type="module" src="/js/ui.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="app-side glass" id="side" hidden>
+    <a class="app-logo" href="/">Mono<b>cross</b></a>
+    <nav class="app-nav" aria-label="Account">
+      <a href="#games" data-view="games">Connected games</a>
+      <a href="#account" data-view="account">Account</a>
+    </nav>
+  </aside>
+  <main class="app-main" id="view" aria-live="polite"></main>
+</div>
+<dialog class="popup confirm" id="confirm" aria-labelledby="confirmTitle">
+  <div class="popup-grip" aria-hidden="true"></div>
+  <h2 class="popup-title" id="confirmTitle">Disconnect this game?</h2>
+  <p class="popup-text" id="confirmText"></p>
+  <div class="popup-actions">
+    <button class="btn btn-secondary" id="confirmCancel" type="button">Keep connected</button>
+    <button class="btn btn-primary" id="confirmYes" type="button">Disconnect</button>
+  </div>
+</dialog>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script src="/js/theme.js" defer></script>
+<script src="/app/app.js" defer></script>
+</body>
+</html>

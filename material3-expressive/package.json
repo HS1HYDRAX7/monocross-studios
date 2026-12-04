@@ -1,0 +1,69 @@
+{
+  "name": "material",
+  "version": "3.7.5",
+  "publishConfig": {
+    "access": "public"
+  },
+  "description": "Material web components",
+  "keywords": [
+    "material",
+    "material design",
+    "design system",
+    "components",
+    "web components",
+    "lit"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/appoxy/material.git"
+  },
+  "license": "Apache-2.0",
+  "bugs": {
+    "url": "https://github.com/appoxy/material/issues"
+  },
+  "homepage": "https://github.com/appoxy/material#readme",
+  "scripts": {
+    "start": "npx -y serve",
+    "build": "echo 'No build required'",
+    "deploy": "wrangler deploy",
+    "preview": "wrangler preview",
+    "format": "prettier --write .",
+    "test": "node --test tests/*_test.js"
+  },
+  "type": "module",
+  "files": [
+    "llms.txt",
+    "**/*.md",
+    "**/*.js",
+    "**/*.js.map",
+    "**/*.d.ts",
+    "**/*.scss",
+    "**/*.css",
+    "**/*.css.map",
+    "!web-test-runner.config.js",
+    "!commitlint.config.js",
+    "!**/test/**",
+    "!**/*_test.*",
+    "!.wireit/**",
+    "!catalog/",
+    "!scripts/",
+    "!**/testing/**",
+    "testing/harness.{js,js.map,d.ts}",
+    "testing/transform-pseudo-classes.{js,js.map,d.ts}"
+  ],
+  "dependencies": {
+    "lit": "^3.3.1"
+  },
+  "devDependencies": {
+    "prettier": "^3.9.8",
+    "wrangler": "^4.149.0"
+  },
+  "prettier": {
+    "tabWidth": 2,
+    "singleQuote": true,
+    "printWidth": 120,
+    "semi": false,
+    "trailingComma": "all",
+    "bracketSameLine": true
+  }
+}

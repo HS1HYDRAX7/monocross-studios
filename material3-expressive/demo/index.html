@@ -1,0 +1,335 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Material 3 Demo</title>
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="preload"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
+      as="style"
+      onload="
+        this.onload = null
+        this.rel = 'stylesheet'
+      " />
+    <link
+      rel="preload"
+      href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;700&display=swap"
+      as="style"
+      onload="
+        this.onload = null
+        this.rel = 'stylesheet'
+      " />
+
+    <link rel="icon" href="./images/material.jpeg" />
+
+    <link rel="stylesheet" href="./css/styles.css" />
+
+    <script type="importmap">
+      {
+        "imports": {
+          "lit": "https://cdn.jsdelivr.net/npm/lit@3/index.js",
+          "lit/": "https://cdn.jsdelivr.net/npm/lit@3/",
+          "@lit/localize": "https://cdn.jsdelivr.net/npm/@lit/localize/lit-localize.js",
+          "@lit/reactive-element": "https://cdn.jsdelivr.net/npm/@lit/reactive-element@2/reactive-element.js",
+          "@lit/reactive-element/": "https://cdn.jsdelivr.net/npm/@lit/reactive-element@2/",
+          "lit-element/lit-element.js": "https://cdn.jsdelivr.net/npm/lit-element@4/lit-element.js",
+          "lit-html": "https://cdn.jsdelivr.net/npm/lit-html@3/lit-html.js",
+          "lit-html/": "https://cdn.jsdelivr.net/npm/lit-html@3/",
+          "material/": "../"
+        }
+      }
+    </script>
+  </head>
+
+  <body>
+    <script type="module">
+      import 'material/text/text-field.js'
+      import 'material/buttons/button.js'
+      import 'material/buttons/button-group.js'
+      import 'material/icon/icon.js'
+      import 'material/buttons/icon-button.js'
+      import 'material/nav/bar.js'
+      import 'material/nav/rail.js'
+      import 'material/nav/item.js'
+      import 'material/badge/badge.js'
+      import 'material/list/list-item.js'
+      import 'material/buttons/fab.js'
+      import 'material/search/search.js'
+      import 'material/menu/menu.js'
+      import 'material/menu/menu-item.js'
+      import 'material/snackbar/snackbar.js'
+      import 'material/app/bar.js'
+      import 'material/indicators/progress.js'
+      import 'material/indicators/loading.js'
+      import 'material/carousel/carousel.js'
+      import 'material/carousel/carousel-item.js'
+      import './components/expressive-component.js'
+    </script>
+
+    <!-- layout is: { left nav rail/drawer, { header, content } } -->
+    <div class="flex g12 layout-container">
+      <!-- nav rail / modal drawer -->
+      <div id="nav-scrim" class="nav-scrim" aria-hidden="true"></div>
+      <div id="nav-drawer-container" class="nav-drawer-container">
+        <md-nav-rail id="nav-rail" active-index="1">
+          <md-fab slot="fab" variant="primary" lowered label="Search">
+            <md-icon slot="icon">search</md-icon>
+          </md-fab>
+
+          <md-nav-item label="Home">
+            <md-icon slot="active-icon">home</md-icon>
+            <md-icon slot="inactive-icon">home</md-icon>
+          </md-nav-item>
+          <md-nav-item label="Organizations" href="/">
+            <md-icon slot="active-icon">groups</md-icon>
+            <md-icon slot="inactive-icon">groups</md-icon>
+          </md-nav-item>
+          <md-nav-item label="Cart">
+            <md-icon slot="active-icon">shopping_cart</md-icon>
+            <md-icon slot="inactive-icon">shopping_cart</md-icon>
+            <md-badge slot="badge" value="3"></md-badge>
+          </md-nav-item>
+        </md-nav-rail>
+      </div>
+
+      <div class="flex col g8 mt8 content-container">
+        <!-- top nav -->
+        <md-app-bar id="appBar" headline="Material 3 Demo">
+          <md-icon-button slot="navigation-icon" id="top-nav-menu-button">
+            <md-icon>menu</md-icon>
+          </md-icon-button>
+          <div slot="action-items" class="flex aic">
+            <img
+              id="profile-pic"
+              src="./images/avatar2.png"
+              class="circle"
+              tabindex="0"
+              role="button"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-label="User account menu"
+              style="height: 36px; width: 36px; cursor: pointer"
+              alt="Avatar" />
+            <md-menu id="user-menu" anchor="profile-pic" anchor-corner="end-end" menu-corner="start-end">
+              <md-menu-item id="profile-item">
+                <div slot="headline">Profile</div>
+                <md-icon class="startIcon" slot="start">person</md-icon>
+              </md-menu-item>
+              <md-menu-item id="goto-orgs">
+                <div slot="headline">My Organizations</div>
+                <md-icon class="startIcon" slot="start">storefront</md-icon>
+              </md-menu-item>
+              <md-menu-item id="goto-settings">
+                <div slot="headline">Settings</div>
+                <md-icon class="startIcon" slot="start">settings</md-icon>
+              </md-menu-item>
+              <md-menu-item id="goto-signout">
+                <div slot="headline">Sign out</div>
+                <md-icon class="startIcon" slot="start">logout</md-icon>
+              </md-menu-item>
+            </md-menu>
+          </div>
+        </md-app-bar>
+
+        <div class="search-container">
+          <md-search id="demo-search" placeholder="Search your library">
+            <md-menu-item data-query="Animations">
+              <md-icon slot="start">animation</md-icon>
+              <div slot="headline">Animations</div>
+            </md-menu-item>
+            <md-menu-item data-query="Munich">
+              <md-icon slot="start">location_on</md-icon>
+              <div slot="headline">Munich</div>
+            </md-menu-item>
+            <md-menu-item data-query="One year ago">
+              <md-icon slot="start">calendar_today</md-icon>
+              <div slot="headline">One year ago</div>
+            </md-menu-item>
+            <md-menu-item data-query="Peanut">
+              <md-icon slot="start">history</md-icon>
+              <div slot="headline">Peanut</div>
+            </md-menu-item>
+            <md-menu-item data-query="End of school year">
+              <md-icon slot="start">history</md-icon>
+              <div slot="headline">End of school year</div>
+            </md-menu-item>
+          </md-search>
+        </div>
+
+        <script>
+          const demoSearch = document.getElementById('demo-search')
+
+          demoSearch?.addEventListener('search', (e) => {
+            const snackbar = document.querySelector('md-snackbar')
+            if (snackbar && e.detail?.value) {
+              snackbar.message = `Search: ${e.detail.value}`
+              snackbar.show()
+            }
+          })
+          const profilePic = document.getElementById('profile-pic')
+          const userMenu = document.getElementById('user-menu')
+
+          function toggleUserMenu() {
+            if (userMenu) {
+              userMenu.open = !userMenu.open
+            }
+          }
+
+          profilePic?.addEventListener('click', toggleUserMenu)
+          profilePic?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              toggleUserMenu()
+            }
+          })
+
+          userMenu?.addEventListener('opened', () => {
+            profilePic?.setAttribute('aria-expanded', 'true')
+          })
+
+          userMenu?.addEventListener('closed', () => {
+            profilePic?.setAttribute('aria-expanded', 'false')
+          })
+
+          userMenu?.addEventListener('click', (e) => {
+            const item = e.target.closest('md-menu-item')
+            if (item) {
+              const headline = item.querySelector('[slot="headline"]')?.textContent?.trim()
+              console.log('Selected menu item:', headline)
+              const snackbar = document.querySelector('md-snackbar')
+              if (snackbar && headline) {
+                snackbar.message = `Selected: ${headline}`
+                snackbar.show()
+              }
+            }
+          })
+
+          const topNavMenuButton = document.getElementById('top-nav-menu-button')
+          const navRail = document.getElementById('nav-rail')
+          const navDrawerContainer = document.getElementById('nav-drawer-container')
+          const navScrim = document.getElementById('nav-scrim')
+
+          function isMobile() {
+            return window.innerWidth < 600
+          }
+
+          function openModalDrawer() {
+            if (navDrawerContainer && navScrim) {
+              navDrawerContainer.classList.add('open')
+              navScrim.classList.add('open')
+              if (navRail) {
+                navRail.expanded = true
+              }
+            }
+          }
+
+          function closeModalDrawer() {
+            if (navDrawerContainer && navScrim) {
+              navDrawerContainer.classList.remove('open')
+              navScrim.classList.remove('open')
+            }
+          }
+
+          function toggleNav() {
+            if (isMobile()) {
+              const isOpen = navDrawerContainer?.classList.contains('open')
+              if (isOpen) {
+                closeModalDrawer()
+              } else {
+                openModalDrawer()
+              }
+            } else {
+              navRail?.toggleExpanded()
+            }
+          }
+
+          topNavMenuButton?.addEventListener('click', toggleNav)
+          navScrim?.addEventListener('click', closeModalDrawer)
+
+          // Close modal drawer on Escape key
+          window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && navDrawerContainer?.classList.contains('open')) {
+              closeModalDrawer()
+            }
+          })
+
+          // Close modal drawer when navigating to an item on mobile
+          navRail?.addEventListener('click', (e) => {
+            if (isMobile() && e.target.closest('md-nav-item')) {
+              closeModalDrawer()
+            }
+          })
+
+          // When rail's own menu button toggles collapse on mobile, close the drawer
+          navRail?.addEventListener('expanded-change', (e) => {
+            if (isMobile() && !e.detail.expanded) {
+              closeModalDrawer()
+            }
+          })
+        </script>
+
+        <!-- main content -->
+        <div class="main">
+          <div class="flex col g16">
+            <div
+              class="p12"
+              style="background: var(--md-sys-color-surface-container); border-radius: 16px; margin-bottom: 8px">
+              <div style="font-size: 1.05rem; font-weight: 500; margin-bottom: 6px">
+                Material 3 Expressive Web Components
+              </div>
+              <div style="color: var(--md-sys-color-on-surface-variant); font-size: 0.9rem; margin-bottom: 12px">
+                Pure ESM component showcase with zero build step from
+                <a href="https://github.com/appoxy/material" target="_blank" style="font-weight: 500"
+                  >appoxy/material</a
+                >.
+              </div>
+              <div class="flex aic g8" style="flex-wrap: wrap; font-size: 0.9rem">
+                <span style="font-weight: 500">Dedicated Demos:</span>
+                <a href="./menu-demo.html">Menu Demo</a> • <a href="./carousel-demo.html">Carousel Demo</a> •
+                <a href="./sheet-demo.html">Sheet Demo</a> • <a href="./app-bar-demo.html">App Bar Demo</a> •
+                <a href="./list-demo.html">List Demo</a> • <a href="./date-picker-demo.html">Date Picker Demo</a> •
+                <a href="./time-picker-demo.html">Time Picker Demo</a> •
+                <a href="./dialog-demo.html">Dialog Demo</a>
+              </div>
+            </div>
+
+            <expressive-component></expressive-component>
+
+            <md-snackbar message="Welcome to Material 3 Expressive!" open></md-snackbar>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <md-fab class="fabBottom" variant="primary" href="#">
+      <md-icon slot="icon">add</md-icon>
+    </md-fab>
+
+    <div class="compact" style="height: 80px">
+      <!-- this is to add some padding for the nav bar -->
+    </div>
+
+    <div class="compact" style="position: fixed; bottom: 0; width: 100%">
+      <md-nav-bar active-index="1">
+        <md-nav-item label="Home">
+          <md-icon slot="active-icon">home</md-icon>
+          <md-icon slot="inactive-icon">home</md-icon>
+        </md-nav-item>
+        <md-nav-item label="Stuff">
+          <md-icon slot="active-icon">home</md-icon>
+          <md-icon slot="inactive-icon">home</md-icon>
+        </md-nav-item>
+        <md-nav-item label="Cart">
+          <md-icon slot="active-icon">shopping_cart</md-icon>
+          <md-icon slot="inactive-icon">shopping_cart</md-icon>
+          <md-badge slot="badge" value="3"></md-badge>
+        </md-nav-item>
+      </md-nav-bar>
+    </div>
+  </body>
+</html>
