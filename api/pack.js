@@ -104,6 +104,58 @@ function randomDigits(length) {
   return out;
 }
 
+// Employee ID: exactly 12 characters, letters and numbers, unique and immutable.
+const EMPLOYEE_ID = /^[A-Za-z0-9]{12}$/;
+const EMPLOYEE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+
+function isEmployeeId(value) {
+  return typeof value === 'string' && EMPLOYEE_ID.test(value);
+}
+
+function requireEmployeeId(value) {
+  if (!isEmployeeId(value)) throw new HttpError(400, 'Employee ID must be exactly 12 characters');
+  return value;
+}
+
+function randomEmployeeId() {
+  let out = '';
+  for (let i = 0; i < 12; i += 1) out += EMPLOYEE_CHARS[crypto.randomInt(0, EMPLOYEE_CHARS.length)];
+  return out;
+}
+
+function uniqueEmployeeId(employees) {
+  let id;
+  do { id = randomEmployeeId(); } while (employees && employees.some(e => e.id === id));
+  return id;
+}
+
+// Permanent, per-employee folder tree under the employee's own ID prefix.
+// Employees can only reach files inside their own prefix; the admin manages every folder.
+const EMPLOYEE_FOLDERS = [
+  { id: 'profile', label: 'Profile & identification' },
+  { id: 'documents', label: 'Documents & contracts' },
+  { id: 'role', label: 'Role & department' },
+  { id: 'history', label: 'Professional history' },
+  { id: 'access', label: 'Permissions & access' },
+  { id: 'admin', label: 'Administrative records' },
+];
+
+const EMPLOYEE_FOLDER_IDS = new Set(EMPLOYEE_FOLDERS.map(folder => folder.id));
+const EMPLOYEE_PREFIX = /^employees\/[A-Za-z0-9]{12}\/(profile|documents|role|history|access|admin)\/.*$/;
+
+function employeeRoot(id) {
+  return `employees/${id}/`;
+}
+
+function employeeFolderPath(id, folder) {
+  if (!EMPLOYEE_FOLDER_IDS.has(folder)) throw new HttpError(400, 'Unknown employee folder');
+  return `employees/${id}/${folder}/`;
+}
+
+function isOwnedEmployeePath(path, id) {
+  return typeof path === 'string' && path.startsWith(`employees/${id}/`) && !path.includes('..') && !path.includes('\\');
+}
+
 const isUpdateId = value => typeof value === 'string' && UPDATE_CODE.test(value);
 
 function safeId(value) {
@@ -181,9 +233,9 @@ const COOKIE = '__Host-mc_admin';
 
 // Roles and what each may do. Permissions are checked on the server by assertCan; the names are never trusted from the client.
 const ROLES = {
-  admin: ['content.edit', 'games.edit', 'media.manage', 'soundtrack.manage', 'publish', 'users.manage', 'settings.manage', 'logs.view', 'tools.run'],
-  claude_code_guy: ['content.edit', 'games.edit', 'media.manage', 'soundtrack.manage', 'logs.view'],
-  gpt_astra_guy: ['content.edit', 'games.edit', 'media.manage', 'soundtrack.manage', 'logs.view'],
+  admin: ['content.edit', 'games.edit', 'media.manage', 'soundtrack.manage', 'publish', 'users.manage', 'settings.manage', 'logs.view', 'tools.run', 'employees.manage', 'employees.view'],
+  claude_code_guy: ['content.edit', 'games.edit', 'media.manage', 'soundtrack.manage', 'logs.view', 'employees.view'],
+  gpt_astra_guy: ['content.edit', 'games.edit', 'media.manage', 'soundtrack.manage', 'logs.view', 'employees.view'],
 };
 // The password that selects each role. Interim: one shared password per role until an external auth provider is connected.
 const ROLE_SECRETS = { admin: 'ADMIN_PASSWORD', claude_code_guy: 'CLAUDE_CODE_GUY_PASSWORD', gpt_astra_guy: 'GPT_ASTRA_GUY_PASSWORD' };
@@ -738,12 +790,13 @@ async function loadDevlog() {
     popups: popupsOrDefault(stored.popups),
     team: teamOrDefault(stored.team),
     site: siteOrDefault(stored.site),
+    employees: employeesOrDefault(stored.employees),
     activity: Array.isArray(stored.activity) ? stored.activity : [],
   };
 }
 
 async function saveDevlog(data) {
-  const out = { seeded: true, games: data.games, ads: data.ads || [], popups: data.popups || DEFAULT_POPUPS, team: data.team || DEFAULT_TEAM, site: data.site || DEFAULT_SITE, activity: data.activity || [] };
+  const out = { seeded: true, games: data.games, ads: data.ads || [], popups: data.popups || DEFAULT_POPUPS, team: data.team || DEFAULT_TEAM, site: data.site || DEFAULT_SITE, employees: data.employees || [], activity: data.activity || [] };
   await storage.uploadBytes(FILE, JSON.stringify(out, null, 2), 'application/json');
   if (legacyPending) {
     legacyPending = false;
@@ -1788,6 +1841,40 @@ function newMemberId(team) {
   do { id = 'm' + randomDigits(8); } while (team.some(member => member.id === id));
   return id;
 }
+
+// An employee's ID is generated once and can never be changed. Name, role and
+// department may change; the ID stays the permanent identifier.
+function cleanEmployee(value, id) {
+  const source = value && typeof value === 'object' ? value : {};
+  const hireDate = cleanDay(source.hireDate, 'Hire date');
+  return {
+    id,
+    name: cleanText(source.name, 'Name', 80),
+    role: cleanText(source.role, 'Role', 80, { required: false }),
+    department: cleanText(source.department, 'Department', 80, { required: false }),
+    email: cleanText(source.email, 'Email', 120, { required: false }),
+    phone: cleanText(source.phone, 'Phone', 40, { required: false }),
+    hireDate,
+    status: source.status === 'inactive' ? 'inactive' : 'active',
+    folder: `employees/${id}/`,
+    photo: source.photo && isOwnedEmployeePath(source.photo, id) ? source.photo : null,
+    permissions: Array.isArray(source.permissions) ? source.permissions.filter(p => typeof p === 'string') : [],
+    createdAt: source.createdAt || new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+}
+function employeesOrDefault(saved) {
+  if (!Array.isArray(saved)) return [];
+  return saved.map(employee => {
+    if (!employee || typeof employee !== 'object') return employee;
+    if (!isEmployeeId(employee.id)) return null;
+    if (!employee.folder || !employee.folder.startsWith(`employees/${employee.id}/`)) {
+      employee.folder = `employees/${employee.id}/`;
+    }
+    return employee;
+  }).filter(Boolean);
+}
+
 function cleanSite(value) {
   const source = value && typeof value === 'object' ? value : {};
   return {
@@ -1842,7 +1929,123 @@ async function siteRoute({ req, res, method, body }) {
   return res.status(200).json(data.site);
 }
 
-// Storage failures reach the admin as one clear message, and the real error goes to the server log.
+// ---------- Employees: permanent 12-character IDs, per-employee folder tree, scoped file access ----------
+
+async function employeesRoute({ req, res, method, query, body }) {
+  assertCan(req, 'employees.view');
+  const data = await loadDevlog();
+  const employees = data.employees || [];
+  if (method === 'GET') {
+    return res.status(200).json({ employees });
+  }
+  if (method === 'POST') {
+    assertCan(req, 'employees.manage');
+    if (employees.length >= 200) throw new HttpError(400, 'The employee directory is full');
+    const id = uniqueEmployeeId(employees);
+    const employee = cleanEmployee(body, id);
+    employees.push(employee);
+    logActivity(data, 'employee.created', `${employee.name} (${employee.id})`);
+    await saveDevlog(data);
+    return res.status(201).json(employee);
+  }
+  return methodNotAllowed(res, 'GET, POST');
+}
+
+async function employeeRoute({ req, res, method, query, body }) {
+  const id = requireEmployeeId(query.id);
+  const data = await loadDevlog();
+  const employees = data.employees || [];
+  const index = employees.findIndex(e => e.id === id);
+  if (index === -1) throw new HttpError(404, 'Employee not found');
+  const employee = employees[index];
+  if (method === 'GET') {
+    assertCan(req, 'employees.view');
+    return res.status(200).json(employee);
+  }
+  if (method === 'PATCH') {
+    assertCan(req, 'employees.manage');
+    const next = cleanEmployee(body, id);
+    next.createdAt = employee.createdAt;
+    employees[index] = next;
+    logActivity(data, 'employee.updated', `${next.name} (${next.id})`);
+    await saveDevlog(data);
+    return res.status(200).json(next);
+  }
+  if (method === 'DELETE') {
+    assertCan(req, 'employees.manage');
+    employees.splice(index, 1);
+    logActivity(data, 'employee.deleted', `${employee.name} (${employee.id})`);
+    await saveDevlog(data);
+    // Remove the employee's files from storage so nothing private is left behind.
+    try {
+      for (const file of await storage.listFiles(`employees/${id}/`)) {
+        await storage.deleteFile(file).catch(() => {});
+      }
+    } catch (err) { /* best effort; surface the employee deletion regardless */ }
+    return res.status(200).json({ deleted: id });
+  }
+  return methodNotAllowed(res, 'GET, PATCH, DELETE');
+}
+
+// List the files that belong to one employee, folder by folder. Paths are strictly
+// scoped to employees/<id>/ so one employee can never see another's files.
+async function employeeFilesRoute({ req, res, method, query }) {
+  assertCan(req, 'employees.view');
+  const id = requireEmployeeId(query.id);
+  const folder = String(query.folder || '');
+  if (folder && !EMPLOYEE_FOLDER_IDS.has(folder)) throw new HttpError(400, 'Unknown employee folder');
+  const prefix = folder ? employeeFolderPath(id, folder) : employeeRoot(id);
+  const data = await loadDevlog();
+  const employee = (data.employees || []).find(e => e.id === id);
+  if (!employee) throw new HttpError(404, 'Employee not found');
+  if (method !== 'GET') return methodNotAllowed(res, 'GET');
+  const files = await storage.listFiles(prefix).catch(() => []);
+  return res.status(200).json({
+    employee: { id: employee.id, name: employee.name, folder: employee.folder },
+    folder,
+    files: files.map(file => {
+      const parts = file.fileName.slice(prefix.length).split('/');
+      return {
+        name: parts.pop(),
+        path: file.fileName,
+        size: file.contentLength,
+        type: file.contentType,
+        uploadedAt: file.uploadTimestamp,
+        url: storage.signedUrl(file.fileName),
+      };
+    }),
+  });
+}
+
+// Mint a short-lived, path-scoped upload URL for one employee's folder.
+async function employeeFileUrlRoute({ req, res, method, body }) {
+  if (method !== 'POST') return methodNotAllowed(res, 'POST');
+  assertCan(req, 'employees.manage');
+  const id = requireEmployeeId(body && body.id);
+  const folder = String(body && body.folder || 'admin');
+  if (!EMPLOYEE_FOLDER_IDS.has(folder)) throw new HttpError(400, 'Unknown employee folder');
+  const name = safeMediaName(body && body.name);
+  const type = IMAGES[extensionOf(name)] || 'application/octet-stream';
+  const key = employeeFolderPath(id, folder) + `${Date.now()}-${randomDigits(6)}.${extensionOf(name)}`;
+  const data = await loadDevlog();
+  if (!(data.employees || []).some(e => e.id === id)) throw new HttpError(404, 'Employee not found');
+  return res.status(200).json({ uploadUrl: storage.presignUpload(key), method: 'PUT', fileName: key, contentType: type, maxBytes: 20 * MB });
+}
+
+// Delete one employee file. The path must live inside the employee's own prefix.
+async function employeeFileDeleteRoute({ req, res, method, query }) {
+  if (method !== 'DELETE') return methodNotAllowed(res, 'DELETE');
+  assertCan(req, 'employees.manage');
+  const id = requireEmployeeId(query.id);
+  const path = String(query.path || '');
+  if (!isOwnedEmployeePath(path, id)) throw new HttpError(400, 'The file is outside this employee\'s folder');
+  const data = await loadDevlog();
+  if (!(data.employees || []).some(e => e.id === id)) throw new HttpError(404, 'Employee not found');
+  await storage.deleteFile(path);
+  return res.status(200).json({ deleted: path });
+}
+
+// ---------- Storage failures wrapper ----------
 for (const name of Object.keys(storage)) {
   const original = storage[name];
   if (typeof original !== 'function' || original.constructor.name !== 'AsyncFunction') continue;
@@ -2892,6 +3095,11 @@ const ROUTES = {
   updates: updatesRoute,
   'upload-url': uploadUrlRoute,
   'upload-file': uploadFileRoute,
+  employees: employeesRoute,
+  employee: employeeRoute,
+  'employee-files': employeeFilesRoute,
+  'employee-file-url': employeeFileUrlRoute,
+  'employee-file-delete': employeeFileDeleteRoute,
 };
 
 async function handler(req, res) {

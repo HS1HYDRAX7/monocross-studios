@@ -1528,7 +1528,7 @@ setInterval(refreshPanel, REFRESH_MS);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshPanel(); });
 
 // ===== Navigation =====
-const VIEWS = ['overview', 'games', 'devlog', 'media', 'applications', 'popups', 'site', 'team', 'soundtrack'];
+const VIEWS = ['overview', 'games', 'devlog', 'media', 'applications', 'popups', 'site', 'team', 'employees', 'soundtrack'];
 // Old tab names still work: Team lives inside Site, Publish lives inside Devlog.
 const VIEW_ALIAS = { 'new-update': 'devlog' };
 
@@ -1579,6 +1579,7 @@ function showView(name) {
   window.scrollTo(0, 0);
   if (id === 'team' && typeof loadTeamAdmin === 'function') loadTeamAdmin();
   if (id === 'applications' && typeof loadApplications === 'function') loadApplications();
+  if (id === 'employees' && typeof loadEmployeesAdmin === 'function') loadEmployeesAdmin();
   // The player follows the admin around: it stays up once a track is loaded, and stays out of the way until then.
   const dock = document.getElementById('stDock');
   if (dock && !dock.dataset.loaded) dock.hidden = true;
@@ -2023,6 +2024,258 @@ async function deleteTeam(member) {
     await loadTeamAdmin();
   } catch (err) {
     showMessage('teamMsg', err.message, 'err');
+  }
+}
+
+// ---------- Employees: permanent 12-character IDs and per-employee folder tree ----------
+let employeeRows = [];
+let employeeEditing = null;
+let employeeViewing = null;
+
+function employeeBody() {
+  return {
+    name: $('eName').value.trim(),
+    role: $('eRole').value.trim(),
+    department: $('eDepartment').value.trim(),
+    email: $('eEmail').value.trim(),
+    phone: $('ePhone').value.trim(),
+    hireDate: $('eHireDate').value.trim(),
+    status: $('eStatus').value,
+    permissions: String($('ePermissions').value || '').split(',').map(p => p.trim()).filter(Boolean),
+  };
+}
+
+function resetEmployeeForm() {
+  employeeEditing = null;
+  employeeViewing = null;
+  $('employeeForm').reset();
+  $('employeeEditId').value = '';
+  $('employeeFormTitle').textContent = 'Add employee';
+  $('employeeSave').textContent = 'Create employee';
+  $('employeeIdDisplay').textContent = '—';
+  $('employeeIdHint').hidden = true;
+  $('employeeFolderView').hidden = true;
+  showMessage('employeesMsg', '');
+}
+
+function editEmployee(employee) {
+  employeeEditing = employee.id;
+  employeeViewing = null;
+  $('employeeEditId').value = employee.id;
+  $('eName').value = employee.name || '';
+  $('eRole').value = employee.role || '';
+  $('eDepartment').value = employee.department || '';
+  $('eEmail').value = employee.email || '';
+  $('ePhone').value = employee.phone || '';
+  $('eHireDate').value = employee.hireDate || '';
+  $('eStatus').value = employee.status || 'active';
+  $('ePermissions').value = Array.isArray(employee.permissions) ? employee.permissions.join(', ') : '';
+  $('employeeFormTitle').textContent = 'EDIT ' + (employee.name || '').toUpperCase();
+  $('employeeSave').textContent = 'Save changes';
+  $('employeeIdDisplay').textContent = employee.id;
+  $('employeeIdHint').hidden = false;
+  $('employeeFolderView').hidden = true;
+  showMessage('employeesMsg', '');
+}
+
+function viewEmployeeFolders(employee) {
+  employeeViewing = employee.id;
+  employeeEditing = null;
+  $('employeeEditId').value = '';
+  $('employeeFolderView').hidden = false;
+  $('folderEmployeeName').textContent = (employee.name || 'Unknown') + ' · ' + employee.id;
+  $('folderEmployeeId').textContent = 'ID: ' + employee.id + '  ·  Root: ' + employeeRootPath(employee.id);
+  $('folderGrid').replaceChildren();
+  loadEmployeeFolders(employee.id);
+  showMessage('employeesMsg', '');
+}
+
+function employeeRootPath(id) {
+  return 'employees/' + id + '/';
+}
+
+async function loadEmployeesAdmin() {
+  try {
+    const data = await api('/api/employees');
+    employeeRows = Array.isArray(data.employees) ? data.employees : [];
+    renderEmployeesAdmin();
+    showMessage('employeesMsg', '');
+  } catch (err) {
+    showMessage('employeesMsg', 'Could not load employees.', 'err');
+  }
+}
+
+function renderEmployeesAdmin() {
+  const table = $('employeeTable');
+  const empty = $('employeesEmpty');
+  const wrap = table.closest('.table-wrap') || table.parentElement;
+  empty.hidden = employeeRows.length > 0;
+  wrap.hidden = employeeRows.length === 0;
+  table.replaceChildren(
+    appEl('thead', null, appEl('tr', null,
+      appEl('th', null, 'ID'),
+      appEl('th', null, 'Name'),
+      appEl('th', null, 'Role / title'),
+      appEl('th', null, 'Department'),
+      appEl('th', null, 'Email'),
+      appEl('th', null, 'Status'),
+      appEl('th', null, 'Created'),
+      appEl('th', null, 'Actions'),
+    )),
+    appEl('tbody', null, ...employeeRows.map((employee, index) => {
+      const row = appEl('tr');
+      const idCell = appEl('td', 'id-cell', employee.id);
+      const nameCell = appEl('td', null, employee.name || '—');
+      const roleCell = appEl('td', null, employee.role || '—');
+      const deptCell = appEl('td', null, employee.department || '—');
+      const emailCell = appEl('td', null, employee.email || '—');
+      const statusCell = appEl('td', null, appEl('span', 'badge ' + (employee.status === 'active' ? 'ok' : 'off'), employee.status === 'active' ? 'Active' : 'Inactive'));
+      const createdCell = appEl('td', null, employee.createdAt ? new Date(employee.createdAt).toLocaleDateString() : '—');
+      const actions = appEl('td');
+      actions.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap';
+      actions.append(
+        empButton('Open folders', () => viewEmployeeFolders(employee)),
+        empButton('Edit', () => editEmployee(employee)),
+        empButton('Delete', () => deleteEmployee(employee), false, 'danger'),
+      );
+      row.append(idCell, nameCell, roleCell, deptCell, emailCell, statusCell, createdCell, actions);
+      return row;
+    })),
+  );
+  if (employeeViewing) {
+    $('employeeForm').reset();
+    $('employeeFormTitle').textContent = 'Add employee';
+    $('employeeSave').textContent = 'Create employee';
+    $('employeeIdDisplay').textContent = '—';
+    $('employeeIdHint').hidden = true;
+  }
+}
+
+function empButton(label, onClick, danger) {
+  const button = appEl('button', 'btn btn-secondary btn-sm' + (danger ? ' btn-danger' : ''));
+  button.type = 'button';
+  button.textContent = label;
+  button.addEventListener('click', onClick);
+  return button;
+}
+
+async function deleteEmployee(employee) {
+  if (!(await confirmAction({ title: 'Delete ' + (employee.name || employee.id) + '?', text: 'This removes the employee and all of their files from storage. The ID cannot be reused.' }))) return;
+  try {
+    await api('/api/employee?id=' + encodeURIComponent(employee.id), { method: 'DELETE' });
+    if (employeeEditing === employee.id || employeeViewing === employee.id) resetEmployeeForm();
+    await loadEmployeesAdmin();
+  } catch (err) {
+    showMessage('employeesMsg', err.message, 'err');
+  }
+}
+
+$('employeeForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  try {
+    if (employeeEditing) {
+      await api('/api/employee?id=' + encodeURIComponent(employeeEditing), { method: 'PATCH', body: JSON.stringify(employeeBody()) });
+    } else {
+      await api('/api/employees', { method: 'POST', body: JSON.stringify(employeeBody()) });
+    }
+    resetEmployeeForm();
+    await loadEmployeesAdmin();
+    showMessage('employeesMsg', 'Saved.');
+  } catch (err) {
+    showMessage('employeesMsg', err.message, 'err');
+  }
+});
+$('employeeReset').addEventListener('click', resetEmployeeForm);
+$('refreshEmployees').addEventListener('click', () => loadEmployeesAdmin());
+$('folderBack').addEventListener('click', resetEmployeeForm);
+
+// ---------- Employee folders and files ----------
+async function loadEmployeeFolders(id) {
+  const grid = $('folderGrid');
+  grid.replaceChildren();
+  try {
+    const data = await api('/api/employee-files?id=' + encodeURIComponent(id) + (false ? '' : '&folder='));
+    const folders = ['profile', 'documents', 'role', 'history', 'access', 'admin'];
+    grid.replaceChildren(...folders.map(folder => {
+      const card = appEl('article', 'folder-card');
+      const head = appEl('div', 'folder-head');
+      const icon = { profile: 'user', documents: 'file-text', role: 'briefcase', history: 'clock', access: 'key', admin: 'settings' }[folder] || 'folder';
+      head.append(appEl('i'), appEl('span', null, folder.charAt(0).toUpperCase() + folder.slice(1)));
+      head.firstElementChild.dataset.lucide = icon;
+      const body = appEl('div', 'folder-body');
+      const files = (data.files || []).filter(f => {
+        const rel = f.path.slice(`employees/${id}/`.length);
+        return rel.split('/')[0] === folder;
+      });
+      const upload = appEl('div', 'folder-upload');
+      const upInput = appEl('input');
+      upInput.type = 'file';
+      upInput.hidden = true;
+      const upBtn = appEl('button', 'btn btn-secondary btn-sm', 'Upload file');
+      upBtn.type = 'button';
+      const upMsg = appEl('span', 'hint', '');
+      upBtn.addEventListener('click', () => upInput.click());
+      upInput.addEventListener('change', async () => {
+        const file = upInput.files[0];
+        if (!file) return;
+        upBtn.disabled = true;
+        upMsg.textContent = 'Uploading…';
+        try {
+          const target = await api('/api/employee-file-url', {
+            method: 'POST',
+            body: JSON.stringify({ id, folder, name: file.name }),
+          });
+          await fetch(target.uploadUrl, { method: 'PUT', headers: { 'Content-Type': target.contentType || file.type }, body: file, credentials: 'same-origin' });
+          upMsg.textContent = 'Uploaded.';
+          upInput.value = '';
+          loadEmployeeFolders(id);
+        } catch (err) {
+          upMsg.textContent = 'Upload failed: ' + err.message;
+        } finally {
+          upBtn.disabled = false;
+          setTimeout(() => { upMsg.textContent = ''; }, 3000);
+        }
+      });
+      upload.append(upBtn, upInput, upMsg);
+      body.append(upload);
+      if (!files.length) {
+        body.append(appEl('p', 'folder-empty', 'No files yet.'));
+      } else {
+        body.replaceChildren(...files.map(file => {
+          const row = appEl('div', 'file-row');
+          const openLink = appEl('a', 'btn btn-secondary btn-sm', 'Open');
+          openLink.href = file.url;
+          openLink.target = '_blank';
+          openLink.rel = 'noopener';
+          const del = appEl('button', 'btn btn-secondary btn-sm btn-danger', 'Delete');
+          del.type = 'button';
+          del.addEventListener('click', () => deleteEmployeeFile(id, file.path));
+          row.append(
+            appEl('span', 'file-name', file.name),
+            appEl('span', 'file-size', formatBytes(file.size)),
+            appEl('div', 'file-actions', openLink, del),
+          );
+          return row;
+        }));
+      }
+      card.append(head, body);
+      return card;
+    }));
+    refreshIcons();
+    showMessage('folderMsg', '');
+  } catch (err) {
+    showMessage('folderMsg', 'Could not load folders.', 'err');
+  }
+}
+
+async function deleteEmployeeFile(id, path) {
+  if (!(await confirmAction({ title: 'Delete file?', text: 'This file is removed from storage and cannot be undone.' }))) return;
+  try {
+    await api('/api/employee-file-delete?id=' + encodeURIComponent(id) + '&path=' + encodeURIComponent(path), { method: 'DELETE' });
+    loadEmployeeFolders(id);
+    toast('File deleted.', 'ok');
+  } catch (err) {
+    showMessage('folderMsg', err.message, 'err');
   }
 }
 

@@ -1,9 +1,0 @@
-{
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "material",
-  "compatibility_date": "2026-10-06",
-  "assets": {
-    "directory": "."
-  },
-  "previews": {}
-}

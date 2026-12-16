@@ -1,0 +1,187 @@
+/* Monocross Studios — Anthropic Serif
+   Display: titles, headings, hero wordmark, editorial emphasis
+   Text: body highlights, captions, small editorial details
+   Loaded once, shared by the public site and the admin panel. */
+
+/* Anthropic Serif Display — Regular */
+@font-face {
+  font-family: 'Anthropic Serif Display';
+  src: url('/assets/fonts/AnthropicSerif-Display-Regular-Static.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+/* Anthropic Serif Display — Italic */
+@font-face {
+  font-family: 'Anthropic Serif Display';
+  src: url('/assets/fonts/AnthropicSerif-Display-RegularItalic-Static.otf') format('opentype');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+/* Anthropic Serif Display — Medium */
+@font-face {
+  font-family: 'Anthropic Serif Display';
+  src: url('/assets/fonts/AnthropicSerif-Display-Medium-Static.otf') format('opentype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Anthropic Serif Display';
+  src: url('/assets/fonts/AnthropicSerif-Display-MediumItalic-Static.otf') format('opentype');
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+/* Anthropic Serif Display — Semibold */
+@font-face {
+  font-family: 'Anthropic Serif Display';
+  src: url('/assets/fonts/AnthropicSerif-Display-Semibold-Static.otf') format('opentype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Anthropic Serif Display';
+  src: url('/assets/fonts/AnthropicSerif-Display-SemiboldItalic-Static.otf') format('opentype');
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+}
+/* Anthropic Serif Display — Bold */
+@font-face {
+  font-family: 'Anthropic Serif Display';
+  src: url('/assets/fonts/AnthropicSerif-Display-Bold-Static.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Anthropic Serif Display';
+  src: url('/assets/fonts/AnthropicSerif-Display-BoldItalic-Static.otf') format('opentype');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+/* Anthropic Serif Display — Extrabold */
+@font-face {
+  font-family: 'Anthropic Serif Display';
+  src: url('/assets/fonts/AnthropicSerif-Display-Extrabold-Static.otf') format('opentype');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Anthropic Serif Display';
+  src: url('/assets/fonts/AnthropicSerif-Display-ExtraboldItalic-Static.otf') format('opentype');
+  font-weight: 800;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* Anthropic Serif Text — Regular */
+@font-face {
+  font-family: 'Anthropic Serif Text';
+  src: url('/assets/fonts/AnthropicSerif-Text-Regular-Static.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Anthropic Serif Text';
+  src: url('/assets/fonts/AnthropicSerif-Text-RegularItalic-Static.otf') format('opentype');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+/* Anthropic Serif Text — Medium */
+@font-face {
+  font-family: 'Anthropic Serif Text';
+  src: url('/assets/fonts/AnthropicSerif-Text-Medium-Static.otf') format('opentype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Anthropic Serif Text';
+  src: url('/assets/fonts/AnthropicSerif-Text-MediumItalic-Static.otf') format('opentype');
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+/* Anthropic Serif Text — Semibold */
+@font-face {
+  font-family: 'Anthropic Serif Text';
+  src: url('/assets/fonts/AnthropicSerif-Text-Semibold-Static.otf') format('opentype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Anthropic Serif Text';
+  src: url('/assets/fonts/AnthropicSerif-Text-SemiboldItalic-Static.otf') format('opentype');
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+}
+/* Anthropic Serif Text — Bold */
+@font-face {
+  font-family: 'Anthropic Serif Text';
+  src: url('/assets/fonts/AnthropicSerif-Text-Bold-Static.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Anthropic Serif Text';
+  src: url('/assets/fonts/AnthropicSerif-Text-BoldItalic-Static.otf') format('opentype');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+/* Anthropic Serif Text — Extrabold */
+@font-face {
+  font-family: 'Anthropic Serif Text';
+  src: url('/assets/fonts/AnthropicSerif-Text-Extrabold-Static.otf') format('opentype');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Anthropic Serif Text';
+  src: url('/assets/fonts/AnthropicSerif-Text-ExtraboldItalic-Static.otf') format('opentype');
+  font-weight: 800;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* Token hooks the rest of the project can read. */
+:root {
+  --font-serif-display: 'Anthropic Serif Display', 'Barlow Condensed', 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif-text: 'Anthropic Serif Text', 'Instrument Serif', Georgia, 'Times New Roman', serif;
+}
+
+/* Apply the serif identity to editorial and display type without touching the
+   Mono/Archivo/Inter backbone used for data, UI and forms. */
+.section-title, .hero-title, .hero-line, .hero-feature-name, .popup-title,
+.dialog-title, .consent-title, .route-title, .section-lead {
+  font-family: var(--font-serif-display);
+}
+.section-title, .hero-title, .hero-feature-name, .popup-title, .dialog-title,
+.consent-title, .route-title {
+  font-stretch: 115%;
+  letter-spacing: -0.02em;
+}
+.hero-lead, .popup-text, .team-desc, .game-desc, .update-text {
+  font-family: var(--font-body);
+}
+.page-title, .page-head, .latest-title {
+  font-family: var(--font-serif-display);
+}
+
+/* Serif accents for small editorial labels and the wordmark. */
+.wordmark, .eyebrow, .section-head .eyebrow, .archive-title, .archived-title {
+  font-family: var(--font-serif-text);
+  letter-spacing: 0.06em;
+}

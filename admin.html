@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/fonts.css">
 <style>
 /* Monocross design system. Shared by index.html (public site) and admin.html (admin). */
 
@@ -1323,6 +1324,7 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(4px); -
       
       <a href="#site" data-view="site"><i data-lucide="layout"></i>Site text</a>
       <a href="#team" data-view="team"><i data-lucide="users"></i>Team</a>
+      <a href="#employees" data-view="employees"><i data-lucide="id"></i>Employees</a>
       <a href="#soundtrack" data-view="soundtrack"><i data-lucide="music"></i>Soundtrack</a>
     </nav>
     <div class="sidebar-foot">
@@ -1483,6 +1485,78 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(4px); -
           .team-tree .tt-role { color: var(--text-muted, #888); }
         </style>
       </section>
+
+      <!-- Employees -->
+      <section class="view" id="employees" data-title="Employees">
+        <header class="page-head">
+          <p class="eyebrow">People</p>
+          <h1 class="page-title">Employees</h1>
+          <p class="page-lead">Every employee receives a permanent, unique 12-character ID. Files live in a per-employee folder tree and no employee can reach another's private files.</p>
+          <div class="page-actions"><button class="btn btn-secondary" id="refreshEmployees" type="button"><i data-lucide="refresh-cw"></i>Refresh</button></div>
+        </header>
+        <p class="hint" id="employeesMsg" role="status"></p>
+        <div class="form-grid">
+          <div class="card">
+            <div class="card-head"><h2 class="card-title">Employee directory</h2></div>
+            <div class="table-wrap"><table class="data-table" id="employeeTable" aria-label="Employees"></table></div>
+            <p class="hint" id="employeesEmpty" hidden>No employees yet. Add the first one below.</p>
+          </div>
+          <div class="card span-2">
+            <div class="card-head"><h2 class="card-title" id="employeeFormTitle">Add employee</h2></div>
+            <form class="edit-form" id="employeeForm" novalidate>
+              <input id="employeeEditId" hidden>
+              <div class="form-grid">
+                <div class="field"><label for="eName">Name <span class="hint" style="font-weight:400">(shown on the team page)</span></label><input id="eName" maxlength="80" required></div>
+                <div class="field"><label for="eRole">Role / title <span class="hint" style="font-weight:400">(e.g. Gameplay Programmer)</span></label><input id="eRole" maxlength="80"></div>
+                <div class="field"><label for="eDepartment">Department <span class="hint" style="font-weight:400">(e.g. Programming / Engineering)</span></label><input id="eDepartment" maxlength="80"></div>
+                <div class="field"><label for="eEmail">Email <span class="hint" style="font-weight:400">(work address)</span></label><input id="eEmail" type="email" maxlength="120"></div>
+                <div class="field"><label for="ePhone">Phone <span class="hint" style="font-weight:400">(optional)</span></label><input id="ePhone" maxlength="40"></div>
+                <div class="field"><label for="eHireDate">Hire date <span class="hint" style="font-weight:400">(YYYY-MM-DD)</span></label><input id="eHireDate" type="date" maxlength="10"></div>
+                <div class="field"><label for="eStatus">Status</label><select id="eStatus"><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
+                <div class="field span-2"><label for="ePermissions">Permissions <span class="hint" style="font-weight:400">(comma separated, e.g. employees.view, content.edit)</span></label><input id="ePermissions" maxlength="200" placeholder="employees.view"></div>
+              </div>
+              <div class="modal-actions"><button class="btn btn-secondary" type="button" id="employeeReset">Clear</button><button class="btn btn-primary" type="submit" id="employeeSave">Create employee</button></div>
+              <p class="hint" style="margin-top:12px">The ID is generated automatically and can never be changed. It stays the same even if the name, role or department change.</p>
+              <p class="hint" id="employeeIdHint" style="margin-top:8px;color:var(--text-muted);font-family:var(--font-mono);font-size:12px">ID: <span id="employeeIdDisplay">—</span></p>
+            </form>
+          </div>
+        </div>
+
+        <div class="sub-view" id="employeeFolderView" hidden>
+          <header class="page-head">
+            <p class="eyebrow">Employee files</p>
+            <h1 class="page-title" id="folderEmployeeName">Folder tree</h1>
+            <p class="page-lead" id="folderEmployeeId"></p>
+            <button class="btn btn-secondary" id="folderBack" type="button"><i data-lucide="arrow-left"></i>Back to directory</button>
+          </header>
+          <p class="hint" id="folderMsg" role="status"></p>
+          <div class="grid-2" id="folderGrid"></div>
+        </div>
+        <style>
+          .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+          .data-table th { text-align: left; color: var(--text-subtle); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 11px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+          .data-table td { padding: 10px 12px; border-bottom: 1px solid var(--line); color: var(--text); }
+          .data-table tr:last-child td { border-bottom: 0; }
+          .data-table tr:hover td { background: rgba(255,255,255,0.03); }
+          .table-wrap { overflow: auto; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-sunk); }
+          .id-cell { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; color: var(--text-muted); }
+          .badge { display: inline-flex; align-items: center; min-height: 20px; padding: 0 8px; border-radius: 999px; font: 600 11px/1 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; border: 1px solid var(--line-strong); color: var(--text-muted); }
+          .badge.ok { border-color: rgba(110,231,160,0.35); color: var(--success); }
+          .badge.off { border-color: rgba(255,59,63,0.35); color: #ff8a8d; }
+          .folder-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+          .folder-card { border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-sunk); overflow: clip; display: grid; flex-direction: column; }
+          .folder-head { padding: 12px 14px; border-bottom: 1px solid var(--line); background: var(--surface); display: flex; align-items: center; gap: 10px; font: 600 14px/1.2 var(--font-body); color: var(--text); }
+          .folder-body { padding: 12px 14px 16px; display: grid; gap: 10px; }
+          .folder-empty { color: var(--text-subtle); font-size: 13px; text-align: center; padding: 16px; }
+          .file-row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-sunk); font-size: 13px; }
+          .file-name { flex: 1; min-width: 0; font-family: var(--font-mono); font-size: 12.5px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+          .file-size { font-size: 11.5px; color: var(--text-muted); white-space: nowrap; }
+          .file-actions { display: flex; gap: 6px; }
+          .sub-view { animation: view-in 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+          @keyframes view-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+        </style>
+      </section>
+
       <section class="view" id="soundtrack" data-title="Soundtrack">
         <header class="page-head">
           <p class="eyebrow">Music</p>
@@ -1675,6 +1749,7 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(4px); -
     
     <a href="#site" data-view="site"><i data-lucide="layout"></i>Site text</a>
     <a href="#team" data-view="team"><i data-lucide="users"></i>Team</a>
+    <a href="#employees" data-view="employees"><i data-lucide="id"></i>Employees</a>
     <a href="#soundtrack" data-view="soundtrack"><i data-lucide="music"></i>Soundtrack</a>
   </nav>
 </div>
